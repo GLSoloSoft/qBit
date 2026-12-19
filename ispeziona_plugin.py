@@ -16,9 +16,23 @@ from pathlib import Path
 import re
 import sys
 
+# =============================================================================
+# IMPOSTAZIONI PER IL TUO AMBIENTE (MODIFICA QUI SE SERVE)
+# Apri questo file col Blocco Note, modifica solo i valori qui sotto e salva.
+# =============================================================================
+# Cartella che contiene i file .py da controllare.
+# Se hai cambiato OUTPUT_DIR in scarica_plugin.py, metti qui lo STESSO percorso!
+# Esempio Windows: DEFAULT_DIR = Path(r"C:\Users\TuoNome\Desktop\Plugin_qBit")
 DEFAULT_DIR = Path("qBittorrent_Plugins_Scraped")
+
+# Quante prime righe mostrare come anteprima per ogni file .py.
 PREVIEW_LINES = 5
+
+# Lunghezza massima (in caratteri) di ogni riga stampata nell'anteprima.
 MAX_LINE_LEN = 120
+# =============================================================================
+# FINE IMPOSTAZIONI — NON SERVE MODIFICARE NULLA SOTTO QUESTA RIGA
+# =============================================================================
 
 NETWORK_MODULES = {
     "urllib",

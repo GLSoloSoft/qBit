@@ -17,11 +17,31 @@ from urllib.parse import unquote, urljoin, urlparse, urlunparse
 from bs4 import BeautifulSoup
 import requests
 
+# =============================================================================
+# IMPOSTAZIONI PER IL TUO AMBIENTE (MODIFICA QUI SE SERVE)
+# Apri questo file col Blocco Note, modifica solo i valori qui sotto e salva.
+# =============================================================================
+# Indirizzo della pagina Wiki ufficiale da cui leggere i link ai plugin .py.
+# Di solito NON serve cambiarlo.
 WIKI_URL = "https://github.com/qbittorrent/search-plugins/wiki/Unofficial-search-plugins"
+
+# Cartella dove salvare i file .py scaricati.
+# Esempio percorso personalizzato su Windows (lascia la lettera r prima delle virgolette):
+# OUTPUT_DIR = Path(r"C:\Users\TuoNome\Desktop\Plugin_qBit")
 OUTPUT_DIR = Path("qBittorrent_Plugins_Scraped")
+
+# Nome (o percorso completo) del file di riepilogo che lo script crea alla fine.
 REPORT_FILE = Path("report_download.txt")
+
+# "Etichetta" con cui lo script si presenta ai siti web (di solito non serve cambiarla).
 USER_AGENT = "qBittorrent-Plugin-Downloader/1.0 (+https://github.com/qbittorrent/search-plugins)"
+
+# Secondi massimi di attesa per ogni sito prima di passare al successivo.
+# Se hai una connessione lenta, puoi alzarlo a 30 o 40.
 REQUEST_TIMEOUT = 20
+# =============================================================================
+# FINE IMPOSTAZIONI — NON SERVE MODIFICARE NULLA SOTTO QUESTA RIGA
+# =============================================================================
 
 _GITHUB_BLOB_OR_RAW_RE = re.compile(r"^/([^/]+)/([^/]+)/(?:blob|raw)/(.+)$")
 _WINDOWS_INVALID_CHARS_RE = re.compile(r'[<>:"/\\|?*\x00-\x1f]')
