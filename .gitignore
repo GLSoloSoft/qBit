@@ -1,0 +1,12 @@
+# Output dello script di download
+qBittorrent_Plugins_Scraped/
+report_download.txt
+
+# Bytecode e cache Python
+__pycache__/
+*.py[cod]
+
+# Ambienti virtuali e segreti locali
+.venv/
+venv/
+.env
