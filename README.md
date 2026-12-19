@@ -1,245 +1,257 @@
 # [GUIDA] qBittorrent Search Plugins su Windows — Per chi parte da zero (stile anni 2000!)
 
-Non sai nulla di programmazione o scripting e usi solo Windows normalmente? **Perfetto, questa guida è scritta apposta per te!**
+Non sai nulla di programmazione o scripting e usi solo Windows normalmente? **Tranquillo, sei nel posto giusto!**
 
-Qui trovi i passaggi spiegati come su un vecchio forum italiano anni 2000: niente parole difficili, solo clic chiari, uno per uno, e indicazioni esatte su **dove cliccare** e **quali righe puoi modificare** per adattare tutto al tuo PC.
+Questa guida è scritta come i tutorial dei forum italiani anni 2000: parole semplici, passaggi numerati clic-per-clic e istruzioni chiarissime su **dove mettere le mani nei file** se vuoi personalizzare cartelle e impostazioni per il tuo PC.
+
+### Come è divisa la guida
+
+1. **PARTE 1 (Preparazione base):** installare Python 3 (senza scherzi del Microsoft Store) e accendere la scheda *Ricerca* di qBittorrent.
+2. **PARTE 2 (Il cuore della guida):** scaricare i plugin `.py` che collegano i fornitori di torrent a qBittorrent (in automatico con `scarica_plugin.py` oppure a mano), controllarli con `ispeziona_plugin.py` e importarne **solo 3–5**.
+3. **PARTE 3 (Opzionale / Avanzata):** **Jackett** e **Prowlarr**, da guardare solo se un giorno i normali file `.py` non ti basteranno più.
 
 ---
 
 ## Mini-glossario lampo (30 secondi)
 
-- **Plugin:** un piccolo file aggiuntivo che insegna alla scheda *Ricerca* di qBittorrent dove cercare.
-- **File `.py`:** un semplice file di testo scritto in linguaggio Python. Non morde: puoi aprirlo e leggerlo con il **Blocco Note** di Windows.
-- **Prompt dei comandi (`cmd`):** la classica finestra nera di Windows dove si scrive una riga di testo e si preme **Invio**.
-- **Helper opzionale:** un programmino già pronto dentro questa cartella che ti fa risparmiare tempo, ma senza il quale qBittorrent funziona comunque benissimo.
+- **Plugin (file `.py`):** un piccolo file di testo che dice alla scheda *Ricerca* di qBittorrent come interrogare un sito di torrent. Puoi aprirlo e leggerlo col **Blocco Note** di Windows senza fare alcun danno.
+- **Prompt dei comandi (`cmd`):** la classica finestra nera di Windows dove scrivi un comando e premi **Invio**.
 
-### Trucco Windows: come aprire `cmd` già nella cartella giusta
+### Trucco Windows: come aprire la finestra nera (`cmd`) già nella cartella giusta
 
-Ogni volta che la guida ti dice *"apri `cmd` in questa cartella"*, fai così (zero fatica!):
+Ogni volta che la guida ti dice *"apri `cmd` in questa cartella"*, fai così:
 
-1. Apri questa cartella con **Esplora file** (la cartella gialla di Windows).
-2. Clicca sulla **barra dell'indirizzo** in alto (dove vedi il percorso, ad esempio `C:\Antigravity\qBit`).
-3. Cancella la scritta, scrivi **`cmd`** e premi **Invio**.
+1. Apri questa cartella normalmente in **Esplora file** (l'icona della cartella gialla di Windows).
+2. Clicca con il mouse sulla **barra dell'indirizzo** in alto (dove c'è scritto il percorso della cartella, es. `C:\Antigravity\qBit`).
+3. Scrivi **`cmd`** e premi **Invio**.
 
-Si aprirà la finestra nera già posizionata nel punto esatto!
+Si aprirà la finestra nera già pronta dentro questa cartella, senza dover navigare a mano tra i dischi!
 
 ---
 
 ## Cosa c'è dentro questa cartella?
 
-| File | Cos'è (in parole semplici) | Devi modificarlo? |
+| File | A cosa serve (spiegato facile) | Devi modificarlo per il tuo PC? |
 |---|---|---|
 | `README.md` | Questa guida passo-passo | No |
-| `scarica_plugin.py` | **Helper locale opzionale** generato dal progetto (già qui, non va scaricato prima): scarica i plugin `.py` elencati nella Wiki ufficiale di qBittorrent | Solo se vuoi cambiare cartella di salvataggio o tempi di attesa *(vedi sezione Settings)* |
-| `ispeziona_plugin.py` | **Helper locale opzionale**: controlla i `.py` scaricati come semplice testo (dimensione, prime righe, tag HTML e import sospetti) **senza eseguirli** | Solo se hai cambiato la cartella in `scarica_plugin.py` |
-| `requirements.txt` | Elenco di 2 componenti gratuiti che servono a `scarica_plugin.py` | No |
-| `.gitignore` | Serve solo se usi Git/GitHub: evita di pubblicare file temporanei, plugin scaricati e dati privati | Solo se cambi nome alla cartella di salvataggio e usi Git |
-| `LICENSE` | Licenza d'uso MIT per i testi e gli script originali di questa cartella | No |
-
-> **[NOTA]** Quando usi `scarica_plugin.py`, crea da solo la cartella `qBittorrent_Plugins_Scraped/` e il file `report_download.txt`. Sono già ignorati da `.gitignore`.
+| `scarica_plugin.py` | **Script principale del progetto** (già pronto qui dentro): legge la Wiki ufficiale di qBittorrent e scarica sul tuo PC i plugin `.py` validi | **Opzionale:** solo se vuoi cambiare cartella di salvataggio o secondi di attesa *(vedi sotto)* |
+| `ispeziona_plugin.py` | **Controllo di sicurezza statico**: elenca dimensione, prime righe, tag HTML e import di rete/sistema dei `.py` scaricati **senza eseguirli** | **Opzionale:** solo se hai cambiato la cartella in `scarica_plugin.py` |
+| `requirements.txt` | Elenco dei 2 componenti gratuiti (`requests` e `beautifulsoup4`) usati da `scarica_plugin.py` | No |
+| `.gitignore` | Serve solo a chi usa Git/GitHub: impedisce di caricare online i plugin scaricati, il report e dati personali | Solo se cambi nome alla cartella di download e usi Git |
+| `LICENSE` | Licenza MIT per il testo e il codice originali di questa cartella | No |
 
 ---
 
-## PARTE 1 — Configurazione base di qBittorrent (essenziale, zero programmazione)
-
-Questa è l'unica parte **davvero obbligatoria** per far apparire e funzionare la scheda **Ricerca** di qBittorrent su Windows. Non ti serve nessuno script per completarla.
+## PARTE 1 — Preparare Windows e qBittorrent (obbligatoria, zero programmazione)
 
 ### Passo 1 — Installare Python 3 su Windows (e zittire il Microsoft Store!)
 
-qBittorrent usa **Python 3** dietro le quinte per far funzionare i plugin di ricerca. Non devi imparare a programmare: basta installarlo.
+qBittorrent ha bisogno di **Python 3** installato sul PC per far funzionare il motore di ricerca. Non devi saper programmare: una volta installato, fa tutto da solo.
 
 1. Vai sul sito ufficiale: https://www.python.org/downloads/
-2. Clicca sul pulsante per scaricare **Python 3** per Windows.
-3. Avvia il file scaricato e, **PRIMA** di cliccare su *Install Now*, metti la spunta su:
-   - **`Add python.exe to PATH`** *(importantissimo: permette a Windows e a qBittorrent di trovare Python).*
-4. Attendi la fine dell'installazione e clicca *Close*.
+2. Scarica l'installer di **Python 3** per Windows.
+3. Avvialo e, **PRIMA** di cliccare su *Install Now*, metti assolutamente la spunta in basso su:
+   - **`Add python.exe to PATH`** *(fondamentale! Senza questa spunta Windows e qBittorrent non trovano Python).*
+4. Completa l'installazione e clicca *Close*.
 
-#### Trucco salva-nervi: disattivare gli alias del Microsoft Store
+#### Disattivare gli alias del Microsoft Store (importantissimo su Windows 10/11)
 
-Su Windows 10 e Windows 11, se scrivi `python` nella finestra nera, spesso si apre per sbaglio il Microsoft Store. Spegniamo quel comportamento:
+Di fabbrica Windows ha due "scorciatoie finte" che aprono il Microsoft Store quando scrivi `python`. Disattiviamole una volta per tutte:
 
 1. Premi il tasto **Start** sulla tastiera.
-2. Scrivi: **`Gestisci gli alias di esecuzione delle app`** e premi **Invio** *(oppure: Impostazioni → App → Impostazioni avanzate delle app → Alias di esecuzione app)*.
-3. Scorri la lista e sposta su **Disattivato** entrambe queste voci:
+2. Scrivi **`Gestisci gli alias di esecuzione delle app`** e premi **Invio** *(oppure vai in Impostazioni → App → Impostazioni avanzate delle app → Alias di esecuzione app)*.
+3. Trova queste due righe e spostale su **Disattivato**:
    - **`python.exe`** (*Programma di installazione app*)
    - **`python3.exe`** (*Programma di installazione app*)
 
-#### Verifica veloce (10 secondi)
+#### Verifica di 5 secondi
 
-Apri la finestra nera (`cmd`), scrivi questo comando e premi **Invio**:
-
-```cmd
-python --version
-```
-
-Se compare una scritta come `Python 3.12.x` (o superiore) invece del Microsoft Store: **bravissimo, Passo 1 completato!**
+Apri `cmd`, scrivi `python --version` e premi **Invio**. Se ti risponde con un numero di versione (es. `Python 3.12.x` o superiore) invece di aprire lo Store, sei a cavallo!
 
 ### Passo 2 — Installare qBittorrent e accendere la scheda Ricerca
 
-1. Scarica **qBittorrent** dal sito ufficiale: https://www.qbittorrent.org/download
-2. Installalo lasciando tutte le opzioni normali (clicca sempre *Avanti* / *Installa*).
-3. Apri qBittorrent.
-4. Nel menu in alto clicca su:
-   - **`Visualizza`** → **`Motore di ricerca`**
+1. Scarica **qBittorrent** dal sito ufficiale: https://www.qbittorrent.org/download e installalo.
+2. Apri qBittorrent.
+3. Nella barra dei menu in alto clicca su: **`Visualizza`** → **`Motore di ricerca`**.
+4. Accanto a *Trasferimenti* apparirà la scheda **`Ricerca`**.
 
-Vicino alla scheda *Trasferimenti* comparirà la nuova scheda **`Ricerca`**.
-
-> **[TIP]** Se qBittorrent ti dice che Python non è installato anche se lo hai appena messo, chiudi del tutto qBittorrent (anche dalla freccetta vicino all'orologio in basso a destra) e riaprilo.
-
-> **[OK — CONFIGURAZIONE BASE FINITA!]** A questo punto puoi già fermarti qui! Se vuoi solo 2 o 3 plugin, puoi scaricare i singoli file `.py` a mano dalla Wiki ufficiale di qBittorrent e passare direttamente a **[Controllo e importazione di pochi `.py` in qBittorrent](#controllo-statico-e-importazione-selettiva-di-pochi-py-in-qbittorrent)**.
+> **[TIP]** Se qBittorrent dice che non trova Python anche dopo averlo installato, chiudilo completamente (anche dall'iconcina vicino all'orologio di Windows in basso a destra) e riaprilo.
 
 ---
 
-## PARTE 2 (OPZIONALE) — Usare gli helper locali del progetto
+## PARTE 2 — Scaricare e installare i plugin `.py` (il cuore della guida!)
 
-> **[OPZIONALE]** Questa parte **non è obbligatoria**. Usala solo se vuoi scaricare comodamente tutti i link `.py` della Wiki dentro una cartella sul tuo PC, per poi sceglierne con calma 3–5 da installare.
+Di base la scheda *Ricerca* di qBittorrent è quasi vuota: **i file `.py` sono ciò che collega qBittorrent ai vari siti fornitori di torrent**.
 
-Il file **`scarica_plugin.py`** è un **helper locale generato direttamente da questo progetto** ed è già presente in questa cartella: **non serve averlo già scaricato a mano prima** da altri siti.
+Per procurarteli hai due strade:
+- **Opzione A (Consigliata — automatica):** usi `scarica_plugin.py` (già pronto in questa cartella) per scaricarli tutti ordinati sul tuo PC, li controlli con `ispeziona_plugin.py` e poi ne scegli solo 3–5.
+- **Opzione B (Manuale — senza comandi):** apri la pagina Wiki nel browser e scarichi a mano solo i 3–5 file `.py` che conosci già.
 
-> **[AVVISO DI SICUREZZA — LEGGI PRIMA DI ESEGUIRE]** Prima di avviare `scarica_plugin.py`, **aprilo e guardalo** (*tasto destro → Apri con → Blocco note*). È uno **script di scraping/download generato automaticamente e non è un file firmato digitalmente** (come invece gli installer ufficiali con il lucchetto/certificato). Dare un'occhiata alle righe in cima ti aiuta a controllare da quale sito scarica e dove salva i file.
+---
 
-### Come avviarlo (3 comandi facili in `cmd`)
+### Prima di iniziare (Opzione A): dove cambiare i valori per il tuo PC / ambiente
 
-1. **Apri `cmd` in questa cartella** (col trucco della barra dell'indirizzo visto sopra).
-2. **Solo la prima volta**, installa i 2 componenti di supporto (`requests` e `beautifulsoup4`):
+Con i valori già impostati, lo script funziona **subito su qualsiasi PC Windows** e salva tutto nella sottocartella `qBittorrent_Plugins_Scraped` qui dentro.
+
+Se però vuoi **scegliere tu una cartella diversa sul tuo PC** (ad esempio sul tuo Desktop o su un disco `D:\`), oppure hai una connessione lenta, ecco dove fare le modifiche.
+
+#### Come aprire e modificare i file (col semplice Blocco Note)
+
+1. Fai **tasto destro** su **`scarica_plugin.py`** → **Apri con** → **Blocco note**.
+2. Guarda **solo** in cima al file, tra le due righe di `===`:
+   ```python
+   # =============================================================================
+   # IMPOSTAZIONI PER IL TUO PC / AMBIENTE (MODIFICA QUI SE SERVE)
+   # ...
+   WIKI_URL = "https://github.com/qbittorrent/search-plugins/wiki/Unofficial-search-plugins"
+   CARTELLA = r"qBittorrent_Plugins_Scraped"
+   FILE_REPORT = r"report_download.txt"
+   TIMEOUT_SECONDI = 15
+   USER_AGENT = "qBittorrent-Plugin-Downloader/1.0 (+https://github.com/qbittorrent/search-plugins)"
+   # =============================================================================
+   # FINE IMPOSTAZIONI — NON SERVE MODIFICARE NULLA SOTTO QUESTA RIGA
+   # =============================================================================
+   ```
+3. **Trucco per copiare un percorso su Windows senza sbagliare:** apri in *Esplora file* la cartella dove vuoi salvare i plugin, clicca sulla **barra dell'indirizzo** in alto, premi **`Ctrl + C`** per copiare il percorso (es. `C:\Users\Marco\Desktop\Plugin_qBit`) e incollalo dentro le virgolette di `CARTELLA`, **lasciando la lettera `r` davanti alla prima virgoletta**:
+   ```python
+   CARTELLA = r"C:\Users\Marco\Desktop\Plugin_qBit"
+   ```
+4. Premi **`Ctrl + S`** per salvare e chiudi il Blocco Note.
+5. Se hai cambiato `CARTELLA` in `scarica_plugin.py`, apri col Blocco Note anche **`ispeziona_plugin.py`** e incolla lo **stesso identico valore** nella riga `CARTELLA` in cima a quel file!
+
+#### Tabella riassuntiva di tutte le righe personalizzabili
+
+| File da aprire col Blocco Note | Riga in alto da modificare | Cosa fa | Valore predefinito | Esempio personalizzato per il tuo PC |
+|---|---|---|---|---|
+| **`scarica_plugin.py`** *(righe 29–48)* | `CARTELLA` | Cartella dove finiscono i plugin `.py` scaricati | `r"qBittorrent_Plugins_Scraped"` | `r"C:\Users\TuoNome\Desktop\Plugin_qBit"` *(tieni la `r`!)* |
+| **`scarica_plugin.py`** *(righe 29–48)* | `FILE_REPORT` | Dove salvare il file di riepilogo testuale | `r"report_download.txt"` | `r"C:\Users\TuoNome\Desktop\report_download.txt"` |
+| **`scarica_plugin.py`** *(righe 29–48)* | `TIMEOUT_SECONDI` | Quanti secondi aspettare un sito lento prima di passare oltre | `15` | `30` *(consigliato su connessioni lente)* |
+| **`scarica_plugin.py`** *(righe 29–48)* | `WIKI_URL` / `USER_AGENT` | Pagina Wiki ufficiale ed etichetta invio richieste | già configurati | *Non serve cambiarli* |
+| **`ispeziona_plugin.py`** *(righe 27–33)* | `CARTELLA` | Cartella dei `.py` da ispezionare | `r"qBittorrent_Plugins_Scraped"` | Metti lo **stesso percorso** scelto in `scarica_plugin.py` |
+| **`ispeziona_plugin.py`** *(righe 27–33)* | `RIGHE_ANTEPRIMA` | Quante prime righe mostrare per ogni file `.py` | `5` | `10` |
+| **`ispeziona_plugin.py`** *(righe 27–33)* | `LUNGHEZZA_MAX_RIGA` | Lunghezza massima di ogni riga a schermo | `120` | `160` |
+| **`.gitignore`** *(solo se usi Git)* | prime righe | Cartelle/file esclusi da GitHub | `qBittorrent_Plugins_Scraped/` | Aggiungi il nome della tua nuova cartella se è qui dentro |
+
+---
+
+### Opzione A — Scaricare i plugin con `scarica_plugin.py`
+
+Lo script `scarica_plugin.py` è **già incluso in questa cartella** (non devi cercarlo o scaricarlo prima da internet). Rispetto a un download grezzo, fa 4 cose preziose per te:
+1. Completa eventuali link relativi presenti nella Wiki (`urljoin`).
+2. Se un autore ha messo un link GitHub con `/blob/` (che scaricherebbe una pagina web invece del plugin!), lo trasforma da solo nel link diretto `raw.githubusercontent.com`.
+3. Scarta automaticamente le pagine HTML di errore mascherate da file `.py`.
+4. Scrive un resoconto chiaro in `report_download.txt`.
+
+> **[AVVISO DI SICUREZZA — LEGGI PRIMA DI ESEGUIRE]** Prima di lanciare `scarica_plugin.py`, aprilo col Blocco Note e dagli una lettura: è un piccolo **script locale di scraping/download del progetto e non un programma installabile con firma digitale**. Controllare con i propri occhi cosa fa un file `.py` prima di avviarlo è sempre una sana abitudine!
+
+#### I 3 passaggi nella finestra `cmd`
+
+1. **Apri `cmd` in questa cartella** (scrivendo `cmd` nella barra dell'indirizzo di Esplora file + Invio).
+2. **Solo la prima volta**, installa i due componenti che servono a leggere le pagine web:
    ```cmd
    pip install -r requirements.txt
    ```
-   Attendi che finisca di scorrere il testo (ci vogliono pochi secondi).
-3. **Avvia il download:**
+3. **Avvia lo scaricamento dei plugin:**
    ```cmd
    python scarica_plugin.py
    ```
+   Vedrai scorrere i file salvati con `✅`, quelli scartati perché erano pagine HTML con `⚠️` e i vecchi link non più raggiungibili con `❌` (nella Wiki pubblica ci sono anche plugin abbandonati da anni: qualche `❌` è normalissimo!).
 
-*(Nota per utenti più esperti: se preferite isolare le librerie in un ambiente virtuale, potete usare `python -m venv .venv` e `.venv\Scripts\activate.bat` prima dei due comandi sopra. Per chi è alle prime armi, i 3 passaggi qui sopra vanno benissimo.)*
+*(Nota per chi conosce già Python: se preferisci non installare pacchetti nel Python globale, puoi creare prima un ambiente virtuale con `python -m venv .venv` e attivarlo con `.venv\Scripts\activate.bat`.)*
 
-### Cosa trovi alla fine?
+#### Controllare i file scaricati con `ispeziona_plugin.py` (senza eseguirli!)
 
-- Cartella **`qBittorrent_Plugins_Scraped/`** → contiene tutti i file `.py` validi scaricati.
-- File **`report_download.txt`** → aprilo col Blocco Note per leggere il riassunto: quanti link sono stati trovati, quali sono stati scaricati, quali scartati perché erano pagine web HTML finte `.py` e quali hanno dato errore (normalissimo per i link vecchi!).
-
----
-
-## Dove fare le modifiche per adattare i file al tuo PC (Settings)
-
-Se le impostazioni predefinite ti vanno bene, **non devi modificare nulla**.
-
-Se invece vuoi cambiare la cartella di salvataggio, dare più tempo di attesa per una connessione lenta o vedere più righe di anteprima, ecco **esattamente quali file aprire e dove scrivere**.
-
-### Come modificare un file senza fare danni
-
-1. Fai **tasto destro** sul file (es. `scarica_plugin.py`) → **Apri con** → **Blocco note** *(o VS Code se ce l'hai)*.
-2. Modifica **solo** le righe in alto comprese tra i due cartelli:
-   ```text
-   # === IMPOSTAZIONI PER IL TUO AMBIENTE (MODIFICA QUI SE SERVE) ===
-   ...
-   # === FINE IMPOSTAZIONI — NON SERVE MODIFICARE NULLA SOTTO QUESTA RIGA ===
-   ```
-3. Non cancellare le **virgolette `"`**, le **parentesi `(` `)`** o la lettera **`r`** davanti ai percorsi Windows.
-4. Salva con **`Ctrl + S`** e chiudi il Blocco Note.
-
-### Mappa completa dei setting modificabili
-
-| File | Nome della riga da cambiare | Cosa controlla | Esempio per il tuo PC |
-|---|---|---|---|
-| **`scarica_plugin.py`** *(in alto)* | `OUTPUT_DIR` | Cartella dove salvare i plugin `.py` scaricati | `OUTPUT_DIR = Path(r"C:\Users\TuoNome\Desktop\Plugin_qBit")` *(lascia la `r`!)* |
-| **`scarica_plugin.py`** *(in alto)* | `REPORT_FILE` | Nome o percorso del file di riepilogo finale | `REPORT_FILE = Path(r"C:\Users\TuoNome\Desktop\report_download.txt")` |
-| **`scarica_plugin.py`** *(in alto)* | `REQUEST_TIMEOUT` | Secondi di attesa per ogni sito (alzalo se la linea è lenta) | `REQUEST_TIMEOUT = 30` |
-| **`scarica_plugin.py`** *(in alto)* | `WIKI_URL` e `USER_AGENT` | Indirizzo della Wiki ed etichetta di presentazione | **Di solito non si toccano** |
-| **`ispeziona_plugin.py`** *(in alto)* | `DEFAULT_DIR` | Cartella dei `.py` da controllare *(metti lo stesso percorso di `OUTPUT_DIR`!)* | `DEFAULT_DIR = Path(r"C:\Users\TuoNome\Desktop\Plugin_qBit")` |
-| **`ispeziona_plugin.py`** *(in alto)* | `PREVIEW_LINES` | Quante prime righe mostrare per ogni file | `PREVIEW_LINES = 10` |
-| **`ispeziona_plugin.py`** *(in alto)* | `MAX_LINE_LEN` | Lunghezza massima di ogni riga stampata | `MAX_LINE_LEN = 120` |
-| **`.gitignore`** *(solo se usi Git/GitHub)* | righe in cima | Cartelle/file che Git deve ignorare per non caricarli online | Se hai cambiato nome a `qBittorrent_Plugins_Scraped/` o `report_download.txt`, aggiungili qui sotto |
-
-> **[NOTA SU qBittorrent, Jackett e Prowlarr]** Per questi programmi **non devi modificare nessun file di testo a mano**: tutte le impostazioni si fanno cliccando dentro la finestra di qBittorrent o nella pagina che si apre nel browser.
-
----
-
-## Controllo statico e importazione selettiva di pochi `.py` in qBittorrent
-
-### 1. Controllare i file prima di installarli (senza eseguirli!)
-
-Se hai scaricato i file in `qBittorrent_Plugins_Scraped/` (o in un'altra cartella impostata in `DEFAULT_DIR`), apri `cmd` in questa cartella e scrivi:
+Prima di scegliere quali plugin importare in qBittorrent, lancia sempre nella stessa finestra `cmd`:
 
 ```cmd
 python ispeziona_plugin.py
 ```
 
-*(Se vuoi controllare una cartella diversa al volo senza modificare il file: `python ispeziona_plugin.py C:\percorso\cartella`.)*
-
-Lo script legge i `.py` come semplice testo — **non li avvia mai** — e ti mostra per ciascuno la dimensione, le prime righe ed eventuali **tag HTML** o **import di rete/sistema** da controllare con calma nel Blocco Note.
-
-### 2. Importare SOLO 3–5 plugin in qBittorrent
-
-**Regola d'oro anni 2000:** *meglio 3 attrezzi buoni che 50 arrugginiti!*
-
-Non importare MAI tutta la cartella dentro qBittorrent: con troppi plugin la ricerca diventa lentissima, piena di doppioni e piena di errori. Scegli solo i **3–5** che ti servono davvero:
-
-1. Apri **qBittorrent** e vai nella scheda **`Ricerca`**.
-2. In basso a destra clicca su **`Plugin di ricerca...`**.
-3. Clicca su **`Installa un nuovo plugin`**.
-4. Scegli **`File locale`**.
-5. Seleziona **uno** dei pochi file `.py` che hai scelto (scaricato a mano oppure dalla cartella `qBittorrent_Plugins_Scraped/`).
-6. Ripeti per gli altri 2–4 plugin desiderati.
+Lo script legge i `.py` nella cartella `CARTELLA` come **semplice testo (senza mai eseguirli)** e ti elenca dimensione, prime righe ed eventuali tag HTML o import di rete/sistema da controllare a mano col Blocco Note. *(Puoi anche passargli una cartella al volo: `python ispeziona_plugin.py "C:\percorso\cartella"`.)*
 
 ---
 
-## Jackett e Prowlarr — Quando i plugin `.py` non bastano
+### Opzione B — Alternativa manuale (se non vuoi lanciare script)
 
-A volte i siti cambiano pagina e i piccoli plugin `.py` smettono di funzionare. Quando succede, molte persone usano **Jackett** oppure **Prowlarr**.
+Se ti interessano solo 2 o 3 siti specifici e preferisci fare tutto dal browser:
 
-### Cosa sono (spiegati semplici)?
+1. Apri la Wiki ufficiale: https://github.com/qbittorrent/search-plugins/wiki/Unofficial-search-plugins
+2. Trova il plugin che ti interessa e clicca sul link del file `.py`.
+3. **Attenzione su GitHub:** se si apre una pagina web con il codice colorato dentro una tabella, **non** fare subito *"Salva pagina con nome"* (salveresti HTML rotto!). Clicca prima sul pulsante **`Raw`** (o sull'icona *Download raw file* in alto a destra sul codice) per salvare il vero file `.py`.
 
-Sono due **programmini gratuiti** che girano in locale sul tuo PC e si controllano **direttamente dal browser** (Chrome, Edge, Firefox). Fanno da "centralino" tra tanti siti di ricerca e qBittorrent.
+---
+
+### Ultimo passo della Parte 2 — Importare SOLO 3–5 plugin in qBittorrent
+
+**Regola d'oro anni 2000:** *meglio 3 ferri buoni che 50 arrugginiti!*
+
+Non importare **MAI** tutti i file di `qBittorrent_Plugins_Scraped/` dentro qBittorrent! Se carichi 40 o 50 plugin insieme, ogni ricerca diventerà lentissima, piena di risultati duplicati e di errori da siti chiusi anni fa. Scegline **solo 3–5** affidabili:
+
+1. Apri **qBittorrent** e clicca sulla scheda **`Ricerca`**.
+2. In basso a destra clicca sul pulsante **`Plugin di ricerca...`**.
+3. Clicca su **`Installa un nuovo plugin`**.
+4. Clicca su **`File locale`**.
+5. Vai nella cartella dove hai i `.py` (es. `qBittorrent_Plugins_Scraped`) e seleziona **uno** dei plugin che hai scelto.
+6. Ripeti solo per gli altri 2–4 plugin che ti servono davvero. **Fatto: la ricerca è pronta!**
+
+---
+
+## PARTE 3 (OPZIONALE / AVANZATA) — Jackett e Prowlarr
+
+> **[OPZIONALE]** Se con i 3–5 plugin `.py` della Parte 2 trovi già quello che cerchi, **non ti serve installare altro** e puoi saltare questa parte! Leggila solo se alcuni siti cambiano spesso struttura e i normali plugin `.py` smettono di funzionare.
+
+### Cosa sono (in parole semplici)?
+
+**Jackett** e **Prowlarr** sono due programmi gratuiti che installi sul tuo PC e che girano in sottofondo. Si aprono e si configurano **comodamente dal tuo browser** (Edge, Chrome, Firefox) e fanno da "traduttori aggiornati" tra decine di siti torrent e qBittorrent.
 
 ### Cos'è Torznab?
 
-**Torznab** è semplicemente una "lingua comune" (un formato standard di scambio dati) con cui qBittorrent chiede i risultati a Jackett o Prowlarr usando un **indirizzo locale** e una **chiave segreta (API key)**.
+**Torznab** è il formato standard ("la lingua comune") con cui qBittorrent parla con Jackett o Prowlarr: invece di installare un file `.py` diverso per ogni sito, colleghi qBittorrent al tuo Jackett/Prowlarr locale tramite un **indirizzo locale** e una **chiave segreta (API key)**.
 
-### Indirizzi locali nel browser
+### Dove si aprono e dove si configurano sul tuo PC?
 
-Quando sono accesi sul tuo computer, di solito li apri così:
+Qui **non c'è nessun file `.py` da modificare col Blocco Note**: tutto si configura nella loro pagina web locale quando il programma è avviato sul tuo PC:
 
-| Programma | Indirizzo da scrivere nel browser | Porta |
+| Programma | Indirizzo locale da aprire nel browser | Porta locale tipica |
 |---|---|---|
 | **Jackett** | `http://127.0.0.1:9117` | **9117** |
 | **Prowlarr** | `http://127.0.0.1:9696` | **9696** |
 
-*(Importante: la tua API key è come una password. Non pubblicarla online e non incollarla mai dentro i file di questa cartella!)*
+*(Nota: `127.0.0.1` significa semplicemente "questo stesso computer". La **API key** che trovi nella loro schermata va tenuta privata come una password!)*
 
 ### Pro e Contro a confronto
 
 | Soluzione | Pro | Contro |
 |---|---|---|
-| **Plugin `.py` diretti** | Facilissimi, nessun altro programma da tenere acceso | Ogni tanto smettono di funzionare quando un sito cambia |
-| **Jackett** (`:9117`) | Molto maturo, supporta tantissimi siti e si collega bene a qBittorrent | Interfaccia un po' essenziale; un programma in più da tenere aperto |
-| **Prowlarr** (`:9696`) | Pannello moderno e ordinato, ottimo se usi più app insieme | Richiede un pochino di pratica in più nella prima configurazione |
+| **Plugin `.py` diretti (Parte 2)** | Semplicissimi, nessun programma extra da lasciare acceso | Quando un sito cambia grafica possono rompersi finché l'autore non li aggiorna |
+| **Jackett** (`:9117`) | Leggero, maturo, supporta tantissimi siti e si abbina facilmente a qBittorrent | Un programma in più attivo in background; grafica molto spartana |
+| **Prowlarr** (`:9696`) | Interfaccia moderna, statistiche sui siti funzionanti, ottimo se usi anche altre app automatiche (es. famiglia *\*arr*) | Configurazione iniziale leggermente più ricca di opzioni per chi è alle prime armi |
 
 ### Quando usarli?
 
-- Resta sui **plugin `.py` diretti** se fai ricerche ogni tanto su pochi siti pubblici che funzionano già.
-- Passa a **Jackett** se vuoi un ponte solido con siti che i plugin `.py` non riescono più a leggere.
-- Scegli **Prowlarr** se vuoi gestire molti siti in un unico pannello moderno.
+- Usa i **plugin `.py` della Parte 2** se fai ricerche normali su pochi siti pubblici e vuoi la massima semplicità.
+- Prova **Jackett** se i plugin `.py` dei siti che usi si rompono spesso e vuoi un unico ponte stabile verso qBittorrent.
+- Prova **Prowlarr** se vuoi un pannello moderno per gestire e testare molti siti insieme.
 
 ---
 
 ## Avviso legale e sicurezza
 
-- **Uso lecito di BitTorrent:** BitTorrent è una tecnologia legale, usata ogni giorno per scaricare **distribuzioni Linux (ISO)**, software **open source**, archivi **Creative Commons**, dataset pubblici e opere di **pubblico dominio**.
-- **Niente copyright non autorizzato:** non usare questa guida o gli strumenti qui descritti per scaricare o condividere materiale protetto da copyright senza permesso. Sei tu il responsabile di come usi i programmi sul tuo PC.
-- **Proteggi le tue password e i tuoi dati:**
-  - Non mettere **mai** dentro questa cartella password, passkey, cookie di sessione, file `.env` o API key di Jackett/Prowlarr.
-  - Se un giorno carichi questa cartella su GitHub, controlla prima con `git status` cosa stai inviando e tieni sempre aggiornato `.gitignore`.
-  - Apri sempre col Blocco Note (o controlla con `ispeziona_plugin.py`) i plugin `.py` di terze parti prima di installarli.
+- **BitTorrent è lecito:** il protocollo BitTorrent è legale ed è usato ogni giorno per distribuire **ISO di Linux**, programmi **open source**, dataset scientifici, opere di **pubblico dominio** e contenuti con licenza **Creative Commons**.
+- **Rispetto del copyright:** non usare qBittorrent, questa guida o i plugin per scaricare o condividere opere protette da diritto d'autore senza autorizzazione. L'utente è l'unico responsabile dell'uso che fa del proprio PC e della propria connessione.
+- **Sicurezza e niente segreti nella cartella:**
+  - Non salvare e non committare **MAI** in questa cartella password, passkey di tracker privati, cookie del browser, file `.env` o API key di Jackett/Prowlarr.
+  - Se usi Git/GitHub, controlla sempre con `git status` prima di ogni commit (`.gitignore` esclude già `qBittorrent_Plugins_Scraped/`, `report_download.txt`, `__pycache__/`, `*.py[cod]`, `.venv/`, `venv/` e `.env`).
+  - Controlla sempre i `.py` scaricati (con `ispeziona_plugin.py` e col Blocco Note) prima di importarli in qBittorrent.
 
 ---
 
 ## Licenza
 
-Il testo originale di questa guida e gli script originali di questa cartella (`scarica_plugin.py`, `ispeziona_plugin.py`) sono distribuiti con **Licenza MIT** — vedi [LICENSE](LICENSE).
+Il testo originale di questa guida e gli script originali di questo repository (`scarica_plugin.py`, `ispeziona_plugin.py`) sono rilasciati sotto **Licenza MIT** — vedi [LICENSE](LICENSE).
 
-I plugin `.py` di terze parti scaricati dalla Wiki **non** fanno parte di questo progetto e seguono le licenze dei rispettivi autori.
+I plugin di terze parti scaricati dalla Wiki **non** fanno parte di questo repository e restano soggetti alle licenze dei rispettivi autori.
 
 ---
 
-*Buon utilizzo e buon download legale!*
+*Buona ricerca e buon download legale!*

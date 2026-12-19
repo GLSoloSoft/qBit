@@ -1,12 +1,11 @@
-"""Ispeziona staticamente i file `.py` in `qBittorrent_Plugins_Scraped/`.
+"""Ispeziona staticamente i file `.py` scaricati (senza MAI eseguirli).
 
-Lo script legge i file come semplice testo (e usa `ast.parse` per leggere gli
-`import`) senza MAI importarli né eseguirli. Per ogni file `.py` mostra:
+Legge i file nella cartella configurata come semplice testo e mostra per ciascuno:
 - dimensione (byte e KB),
 - prime righe di anteprima,
-- eventuali tag HTML sospetti,
+- eventuali tag HTML rimasti dentro il file,
 - eventuali errori di sintassi Python,
-- eventuali import di rete o di sistema da controllare a mano.
+- eventuali import di rete o di sistema da controllare a mano col Blocco Note.
 """
 
 from __future__ import annotations
@@ -17,19 +16,23 @@ import re
 import sys
 
 # =============================================================================
-# IMPOSTAZIONI PER IL TUO AMBIENTE (MODIFICA QUI SE SERVE)
-# Apri questo file col Blocco Note, modifica solo i valori qui sotto e salva.
+# IMPOSTAZIONI PER IL TUO PC / AMBIENTE (MODIFICA QUI SE SERVE)
+# Puoi aprire questo file col Blocco Note, cambiare i valori qui sotto
+# e salvare con Ctrl + S.
 # =============================================================================
-# Cartella che contiene i file .py da controllare.
-# Se hai cambiato OUTPUT_DIR in scarica_plugin.py, metti qui lo STESSO percorso!
-# Esempio Windows: DEFAULT_DIR = Path(r"C:\Users\TuoNome\Desktop\Plugin_qBit")
-DEFAULT_DIR = Path("qBittorrent_Plugins_Scraped")
 
-# Quante prime righe mostrare come anteprima per ogni file .py.
-PREVIEW_LINES = 5
+# 1) Cartella che contiene i file .py da controllare.
+#    IMPORTANTE: se hai cambiato CARTELLA in scarica_plugin.py, copia qui
+#    esattamente lo STESSO percorso!
+#    Esempio: CARTELLA = r"C:\Users\TuoNomeUtente\Desktop\Plugin_qBit"
+CARTELLA = r"qBittorrent_Plugins_Scraped"
 
-# Lunghezza massima (in caratteri) di ogni riga stampata nell'anteprima.
-MAX_LINE_LEN = 120
+# 2) Quante prime righe mostrare come anteprima per ogni file .py.
+RIGHE_ANTEPRIMA = 5
+
+# 3) Lunghezza massima (in caratteri) di ogni riga mostrata nell'anteprima.
+LUNGHEZZA_MAX_RIGA = 120
+
 # =============================================================================
 # FINE IMPOSTAZIONI — NON SERVE MODIFICARE NULLA SOTTO QUESTA RIGA
 # =============================================================================
@@ -92,11 +95,7 @@ def find_html_tags(text: str) -> list[str]:
 
 
 def extract_imports(text: str) -> tuple[set[str], bool]:
-    """Estrae i moduli top-level importati dal codice senza eseguirlo.
-
-    Restituisce `(moduli, sintassi_valida)`. Se `ast.parse` solleva
-    `SyntaxError`, usa una regex di fallback e segnala `sintassi_valida=False`.
-    """
+    """Estrae i moduli top-level importati dal codice senza eseguirlo."""
     modules: set[str] = set()
     try:
         tree = ast.parse(text)
@@ -121,8 +120,11 @@ def inspect_file(path: Path) -> dict[str, object]:
     content = path.read_text(encoding="utf-8", errors="replace")
 
     preview: list[str] = []
-    for line in content.splitlines()[:PREVIEW_LINES]:
-        trimmed = line if len(line) <= MAX_LINE_LEN else f"{line[:MAX_LINE_LEN - 3]}..."
+    for line in content.splitlines()[:RIGHE_ANTEPRIMA]:
+        if len(line) <= LUNGHEZZA_MAX_RIGA:
+            trimmed = line
+        else:
+            trimmed = f"{line[:LUNGHEZZA_MAX_RIGA - 3]}..."
         preview.append(trimmed)
 
     html_tags = find_html_tags(content)
@@ -182,11 +184,11 @@ def print_file_report(info: dict[str, object]) -> None:
 
 def main() -> None:
     """Punto di ingresso CLI."""
-    target_dir = Path(sys.argv[1]) if len(sys.argv) > 1 else DEFAULT_DIR
+    target_dir = Path(sys.argv[1]) if len(sys.argv) > 1 else Path(CARTELLA)
     if not target_dir.exists() or not target_dir.is_dir():
         print(
             f"Cartella non trovata: {target_dir}\n"
-            "Esegui prima scarica_plugin.py oppure passa il percorso come argomento."
+            "Esegui prima scarica_plugin.py oppure controlla il valore di CARTELLA in alto nel file."
         )
         return
 
