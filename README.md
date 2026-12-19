@@ -7,7 +7,7 @@ Questa guida è scritta come i tutorial dei forum italiani anni 2000: parole sem
 ### Come è divisa la guida
 
 1. **PARTE 1 (Preparazione base):** installare Python 3 (senza scherzi del Microsoft Store) e accendere la scheda *Ricerca* di qBittorrent.
-2. **PARTE 2 (Il cuore della guida):** scaricare i plugin `.py` che collegano i fornitori di torrent a qBittorrent (in automatico con `scarica_plugin.py` oppure a mano), controllarli con `ispeziona_plugin.py` e importarne **solo 3–5**.
+2. **PARTE 2 (Il cuore della guida):** scaricare tutti i plugin `.py` che collegano i fornitori di torrent a qBittorrent con `scarica_plugin.py`, controllarli con `ispeziona_plugin.py` e importarli in qBittorrent (anche tutti insieme con `Ctrl + A`!).
 3. **PARTE 3 (Opzionale / Avanzata):** **Jackett** e **Prowlarr**, da guardare solo se un giorno i normali file `.py` non ti basteranno più.
 
 ---
@@ -84,8 +84,8 @@ Apri `cmd`, scrivi `python --version` e premi **Invio**. Se ti risponde con un n
 Di base la scheda *Ricerca* di qBittorrent è quasi vuota: **i file `.py` sono ciò che collega qBittorrent ai vari siti fornitori di torrent**.
 
 Per procurarteli hai due strade:
-- **Opzione A (Consigliata — automatica):** usi `scarica_plugin.py` (già pronto in questa cartella) per scaricarli tutti ordinati sul tuo PC, li controlli con `ispeziona_plugin.py` e poi ne scegli solo 3–5.
-- **Opzione B (Manuale — senza comandi):** apri la pagina Wiki nel browser e scarichi a mano solo i 3–5 file `.py` che conosci già.
+- **Opzione A (Consigliata — automatica):** usi `scarica_plugin.py` (già pronto in questa cartella) per scaricare in un colpo solo tutti i plugin della Wiki sul tuo PC, li controlli con `ispeziona_plugin.py` e poi li importi tutti insieme in qBittorrent per avere il massimo numero di fonti.
+- **Opzione B (Manuale — senza comandi):** apri la pagina Wiki nel browser e scarichi a mano uno per uno i file `.py` che vuoi.
 
 ---
 
@@ -181,24 +181,26 @@ Se ti interessano solo 2 o 3 siti specifici e preferisci fare tutto dal browser:
 
 ---
 
-### Ultimo passo della Parte 2 — Importare SOLO 3–5 plugin in qBittorrent
+### Ultimo passo della Parte 2 — Importare i plugin in qBittorrent (anche tutti insieme!)
 
-**Regola d'oro anni 2000:** *meglio 3 ferri buoni che 50 arrugginiti!*
-
-Non importare **MAI** tutti i file di `qBittorrent_Plugins_Scraped/` dentro qBittorrent! Se carichi 40 o 50 plugin insieme, ogni ricerca diventerà lentissima, piena di risultati duplicati e di errori da siti chiusi anni fa. Scegline **solo 3–5** affidabili:
+Se vuoi il **numero più alto possibile di risultati e fonti** quando cerchi un file (soprattutto per file rari o poco diffusi), in qBittorrent puoi **importare tutti i `.py` scaricati in un colpo solo**:
 
 1. Apri **qBittorrent** e clicca sulla scheda **`Ricerca`**.
 2. In basso a destra clicca sul pulsante **`Plugin di ricerca...`**.
 3. Clicca su **`Installa un nuovo plugin`**.
 4. Clicca su **`File locale`**.
-5. Vai nella cartella dove hai i `.py` (es. `qBittorrent_Plugins_Scraped`) e seleziona **uno** dei plugin che hai scelto.
-6. Ripeti solo per gli altri 2–4 plugin che ti servono davvero. **Fatto: la ricerca è pronta!**
+5. Apri la cartella dove hai salvato i `.py` (es. `qBittorrent_Plugins_Scraped`), clicca su un file qualsiasi e premi **`Ctrl + A`** sulla tastiera per **selezionarli tutti**, poi clicca **`Apri`**.
+
+#### Cosa aspettarsi quando li importi tutti (due dritte utili)
+
+- **Avviso *"Plugin non supportato"*:** nella Wiki ci sono anche script molto vecchi o per siti ormai chiusi. Se durante l'importazione qBittorrent ti mostra un avviso su qualche file, clicca tranquillamente **`OK`**: qBittorrent salta da solo quelli rotti e installa tutti gli altri!
+- **Spunta On/Off comoda:** nella finestra *Plugin di ricerca...* ogni plugin ha una spunta **`Abilitato`** (tasto destro sul plugin → *Abilitato*). Alcuni plugin della Wiki richiedono un account privato o puntano a siti lenti: se in futuro noti che un sito rallenta la fine della ricerca senza trovare mai nulla, puoi spegnerlo con un clic senza disinstallarlo. **Fatto: la ricerca è pronta al massimo della potenza!**
 
 ---
 
 ## PARTE 3 (OPZIONALE / AVANZATA) — Jackett e Prowlarr
 
-> **[OPZIONALE]** Se con i 3–5 plugin `.py` della Parte 2 trovi già quello che cerchi, **non ti serve installare altro** e puoi saltare questa parte! Leggila solo se alcuni siti cambiano spesso struttura e i normali plugin `.py` smettono di funzionare.
+> **[OPZIONALE]** Se con i plugin `.py` della Parte 2 trovi già tutto quello che cerchi, **non ti serve installare altro** e puoi saltare questa parte! Leggila solo se alcuni siti usano blocchi anti-bot che i normali plugin `.py` non riescono a superare.
 
 ### Cosa sono (in parole semplici)?
 
@@ -229,7 +231,7 @@ Qui **non c'è nessun file `.py` da modificare col Blocco Note**: tutto si confi
 
 ### Quando usarli?
 
-- Usa i **plugin `.py` della Parte 2** se fai ricerche normali su pochi siti pubblici e vuoi la massima semplicità.
+- Usa i **plugin `.py` della Parte 2** se vuoi interrogare subito tutti i siti pubblici disponibili con la massima semplicità, senza tenere altri programmi accesi.
 - Prova **Jackett** se i plugin `.py` dei siti che usi si rompono spesso e vuoi un unico ponte stabile verso qBittorrent.
 - Prova **Prowlarr** se vuoi un pannello moderno per gestire e testare molti siti insieme.
 
